@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta-name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us - Sweet Treats</title>
+<link rel="stylesheet" href="items.css"/>
+</head>
+
+<header class="header">
+    <img src="misc/SNT.png" alt="SNT" class="logo">
+    <h1>Contact Us</h1>
+
+    <div class="page-links">
+        <a href="store.html">Home</a>
+        <a href="">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="">Profile</a>
+    </div>
+
+    <button class="shoppingCart" id="open-cart">
+        <img src="misc/shoppingcart.png" alt="ShoppingCart">
+    </button>
+</header>
+
+<body class="items-page">
+
+<div class="contact-container">
+    <h2>We’d Love to Hear From You!</h2>
+
+    <form class="contact-form" id="contactForm">
+        <label>Name</label>
+        <input type="text" id="contact-name" required>
+
+        <label>Email</label>
+        <input type="email" id="contact-email" required>
+
+        <label>Subject</label>
+        <input type="text" id="contact-subject" required>
+
+        <label>Message</label>
+        <textarea id="contact-message" rows="5" required></textarea>
+
+        <button type="submit" class="submit-btn">Send Message</button>
+    </form>
+
+    <p id="contact-success" class="success-message" style="display:none;">Message submitted! Thank you.</p>
+</div>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    document.getElementById("contact-success").style.display = "block";
+    this.reset();
+});
+</script>
+
+</body>
+
+<footer class="footer">
+    <div class="left-side">
+        <div class="trademark">
+            <p>© 2025 Sweets n Treats Inc. All rights reserved.</p>
+        </div>
+
+        <div class="Manager-login">
+            <p>Are you a Manager?</p>
+            <a href="">Manager Login</a>
+        </div>
+    </div>
+
+    <div class="footer-links">
+        <div class="right-side">
+            <a href="store.html">Home</a>
+            <a href="">About us</a>
+            <a href="contact.html">Contact Us!</a>
+        </div>
+    </div>
+</footer>
+
+</html>

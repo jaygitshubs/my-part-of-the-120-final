@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Receipt</title>
+    <link rel="stylesheet" href="orderreciept.css">
+</head>
+<body>
+    <header style="display:flex;align-items:center;gap:16px;padding:16px;">
+        <img src="misc/SNT.png" alt="logo" style="height:56px;width:auto;border-radius:6px;">
+        <h1 style="margin:0;">Order Receipt</h1>
+    </header>
+
+    <div class="receipt-container" id="receipt-root" style="max-width:760px;margin:20px auto;padding:20px;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);">
+        <p class="order-number">Order #<span id="order-id"></span></p>
+
+        <h2>Items Purchased</h2>
+        <div id="receipt-items"></div>
+        <h3 id="receipt-total">Total: $0.00</h3>
+
+        <h2>Customer Info</h2>
+        <p><strong>Name:</strong> <span id="customer-name"></span></p>
+        <p><strong>Method:</strong> <span id="delivery-method"></span></p>
+        <p class="delivery-address hidden"><strong>Address:</strong> <span id="customer-address"></span></p>
+        <p class="delivery-address hidden"><strong>State:</strong> <span id="customer-state"></span></p>
+
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button id="download-jpg" class="checkout-final">Download JPG</button>
+            <button id="download-pdf" class="checkout-final">Download PDF</button>
+            <button onclick="window.location.href='store.html'" class="checkout-final">Return Home</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+    <script>
+        function formatCurrency(n){return "$"+n.toFixed(2);}
+
+        const order = JSON.parse(localStorage.getItem("lastOrder") || "null");
+        const itemsContainer = document.getElementById("receipt-items");
+        const orderIdEl = document.getElementById("order-id");
+        const totalEl = document.getElementById("receipt-total");
+        const nameEl = document.getElementById("customer-name");
+        const methodEl = document.getElementById("delivery-method");
+        const addressEl = document.getElementById("customer-address");
+        const stateEl = document.getElementById("customer-state");
+        const deliveryAddressBlock = document.querySelectorAll('.delivery-address');
+
+        if (!order) {
+            itemsContainer.innerHTML = "<div>No order found.</div>";
+            orderIdEl.textContent = "N/A";
+            totalEl.textContent = "Total: $0.00";
+            nameEl.textContent = "N/A";
+            methodEl.textContent = "N/A";
+        } else {
+            orderIdEl.textContent = Math.floor(100000 + Math.random() * 900000);
+            let total = 0;
+            itemsContainer.innerHTML = "";
+            order.items.forEach(item=>{
+                const div = document.createElement("div");
+                div.classList.add("item-row");
+                const lineTotal = (item.price * (item.qty || 1));
+                div.textContent = `${item.name} × ${item.qty || 1} - ${formatCurrency(lineTotal)}`;
+                itemsContainer.appendChild(div);
+                total += lineTotal;
+            });
+            totalEl.textContent = `Total: ${formatCurrency(total)}`;
+            nameEl.textContent = order.fullname || "N/A";
+            methodEl.textContent = order.orderType || "N/A";
+            if (order.orderType === "delivery") {
+                deliveryAddressBlock.forEach(el => el.classList.remove('hidden'));
+                addressEl.textContent = `${order.address || ""}, ${order.city || ""}, ${order.zip || ""}`;
+                stateEl.textContent = order.state || "";
+            } else {
+                deliveryAddressBlock.forEach(el => el.classList.add('hidden'));
+            }
+        }
+
+        document.getElementById("download-jpg").addEventListener("click", () => {
+            const node = document.getElementById("receipt-root");
+            html2canvas(node, { scale: 2 }).then(canvas => {
+                const link = document.createElement("a");
+                link.download = `receipt-${orderIdEl.textContent || "order"}.jpg`;
+                link.href = canvas.toDataURL("image/jpeg", 0.92);
+                link.click();
+            });
+        });
+
+        document.getElementById("download-pdf").addEventListener("click", async () => {
+            const node = document.getElementById("receipt-root");
+            const canvas = await html2canvas(node, { scale: 2 });
+            const imgData = canvas.toDataURL("image/png");
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'pt',
+                format: [canvas.width, canvas.height]
+            });
+            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+            pdf.save(`receipt-${orderIdEl.textContent || "order"}.pdf`);
+        });
+    </script>
+
+    <footer class="footer">
+        <div class="left-side">
+            <div class="trademark">
+                <p>© 2025 Sweets n Treats Inc. All rights reserved.</p>
+            </div>
+        </div>
+
+        <div class="footer-links">
+            <div class="right-side">
+    <a href="store.html">Home</a>
+    <a href="">About us</a>
+    <a href="contact.html">Contact Us!</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

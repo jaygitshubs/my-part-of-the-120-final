@@ -1,0 +1,155 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #fff7fb;
+  padding: 30px;
+  color: #4a2c3b;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 2.2rem;
+}
+
+.box {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+  animation: fadeIn 600ms ease-out forwards;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  background: #ffe9f3;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.remove-btn {
+  background: #ff6b81;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.remove-btn:hover {
+  background: #e5576d;
+}
+
+select, input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1px solid #d5a7b5;
+  background: #fff0f7;
+}
+
+.hidden {
+  display: none;
+}
+
+.checkout-final {
+  background: #ff9ac2;
+  color: #4a2c3b;
+  border: none;
+  padding: 14px 18px;
+  font-size: 1.2rem;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.checkout-final:hover {
+  background: #ff7bab;
+  transform: scale(1.03);
+}
+
+.error-popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #ff4d6d;
+  color: #fff;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+  font-size: 1rem;
+  display: none;
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: fadeIn 600ms ease-out forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.checkout-page button {
+  background: #5a3d2b;
+  color: #fff;
+  padding: 10px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 15px;
+  text-align: center;
+  transition: background 0.3s ease;
+}
+
+.checkout-page button:hover {
+  background: #3b261c;
+}
+
+/* Footer */
+footer {
+  background-color: #39291f;
+  width: 100%;
+  height: 160px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+  color: #fff;
+}
+
+footer .left-side {
+  display: flex;
+  flex-direction: column;
+}
+
+footer .right-side {
+  text-align: right;
+}
+
+footer a {
+  color: #f5c16c;
+  text-decoration: none;
+  margin: 0 10px;
+  transition: color 0.3s ease;
+}
+
+footer .footer-links a {
+  margin-left: 15px;
+}
+
+footer a:hover {
+  color: #ffdd99;
+}
+
+footer div {
+  flex: 1;
+  text-align: center;
+}

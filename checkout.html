@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout</title>
+    <link rel="stylesheet" href="checkout.css">
+</head>
+
+<body>
+    <header style="display:flex;align-items:center;gap:16px;padding:16px;">
+        <img src="misc/SNT.png" alt="logo" style="height:56px;width:auto;border-radius:6px;">
+        <h1 style="margin:0;">Checkout</h1>
+    </header>
+
+    <div class="box fade-in">
+        <h2>Your Items</h2>
+        <div id="checkout-items"></div>
+        <h3 id="checkout-total">Total: $0.00</h3>
+    </div>
+
+    <div class="box fade-in">
+        <h2>Payment Method</h2>
+
+        <select id="payment-method">
+            <option value="card">Credit/Debit Card</option>
+            <option value="cash">Cash on Pickup/Delivery</option>
+        </select>
+
+        <div id="card-info">
+            <label>Card Number:</label>
+            <input type="text" id="card-number">
+
+            <label>CVV:</label>
+            <input type="text" id="cvv">
+        </div>
+    </div>
+
+    <div class="box fade-in">
+        <h2>Pickup or Delivery</h2>
+
+        <select id="order-type">
+            <option value="pickup">Pickup</option>
+            <option value="delivery">Delivery</option>
+        </select>
+
+        <div id="delivery-info" class="hidden">
+            <label>Full Name:</label>
+            <input type="text" id="fullname">
+
+            <label>Address:</label>
+            <input type="text" id="address">
+
+            <label>City:</label>
+            <input type="text" id="city">
+
+            <label>State:</label>
+            <input type="text" id="state">
+
+            <label>Zip Code:</label>
+            <input type="text" id="zip">
+        </div>
+    </div>
+
+    <button class="checkout-final" id="place-order">Complete Order</button>
+
+    <div class="error-popup" id="error-popup">Please fill out all required fields.</div>
+
+    <script>
+        function getCart() {
+            return JSON.parse(localStorage.getItem("cart") || "[]");
+        }
+
+        function saveLastOrder(order) {
+            localStorage.setItem("lastOrder", JSON.stringify(order));
+        }
+
+        let cart = getCart();
+
+        const container = document.getElementById("checkout-items");
+        const totalDisplay = document.getElementById("checkout-total");
+
+        function updateCheckout() {
+            container.innerHTML = "";
+            let total = 0;
+            cart.forEach((item, index) => {
+                let row = document.createElement("div");
+                row.classList.add("item-row");
+                row.innerHTML = `
+                    <span>${item.name} × ${item.qty} - $${(item.price * item.qty).toFixed(2)}</span>
+                    <button class="remove-btn" data-index="${index}">Remove</button>
+                `;
+                container.appendChild(row);
+                total += item.price * item.qty;
+            });
+            totalDisplay.textContent = "Total: $" + total.toFixed(2);
+        }
+
+        document.addEventListener("click", (e) => {
+            if (e.target.classList.contains("remove-btn")) {
+                let index = parseInt(e.target.dataset.index, 10);
+                if (!isNaN(index)) {
+                    cart.splice(index, 1);
+                    localStorage.setItem("cart", JSON.stringify(cart));
+                    updateCheckout();
+                }
+            }
+        });
+
+        updateCheckout();
+
+        const paymentMethod = document.getElementById("payment-method");
+        const cardInfo = document.getElementById("card-info");
+        const orderType = document.getElementById("order-type");
+        const deliveryInfo = document.getElementById("delivery-info");
+        const errorPopup = document.getElementById("error-popup");
+
+        paymentMethod.addEventListener("change", () => {
+            cardInfo.classList.toggle("hidden", paymentMethod.value !== "card");
+        });
+
+        orderType.addEventListener("change", () => {
+            deliveryInfo.classList.toggle("hidden", orderType.value !== "delivery");
+        });
+
+        function showError(msg) {
+            errorPopup.textContent = msg || "Please fill out all required fields.";
+            errorPopup.style.display = "block";
+            setTimeout(() => errorPopup.style.display = "none", 2500);
+        }
+
+        function validateForm() {
+            if (!cart || cart.length === 0) {
+                showError("Your cart is empty.");
+                return false;
+            }
+            if (paymentMethod.value === "card") {
+                const cardNumber = document.getElementById("card-number").value.trim();
+                const cvv = document.getElementById("cvv").value.trim();
+                if (!cardNumber || !cvv) {
+                    showError("Enter card number and CVV.");
+                    return false;
+                }
+            }
+            if (orderType.value === "delivery") {
+                const fullname = document.getElementById("fullname").value.trim();
+                const address = document.getElementById("address").value.trim();
+                const city = document.getElementById("city").value.trim();
+                const state = document.getElementById("state").value.trim();
+                const zip = document.getElementById("zip").value.trim();
+                if (!fullname || !address || !city || !state || !zip) {
+                    showError("Fill out full delivery address including state.");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        document.getElementById("place-order").addEventListener("click", () => {
+            if (!validateForm()) return;
+
+            const orderDetails = {
+                items: cart,
+                orderType: document.getElementById("order-type").value,
+                fullname: document.getElementById("fullname").value.trim(),
+                address: document.getElementById("address").value.trim(),
+                city: document.getElementById("city").value.trim(),
+                state: document.getElementById("state").value.trim(),
+                zip: document.getElementById("zip").value.trim(),
+                paymentMethod: document.getElementById("payment-method").value,
+                placedAt: new Date().toISOString()
+            };
+
+            saveLastOrder(orderDetails);
+            localStorage.removeItem("cart");
+            window.location.href = "receipt.html";
+        });
+    </script>
+</body>
+</html>
